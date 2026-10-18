@@ -17,7 +17,7 @@ if not exist "%DLL_DIR%" (
 echo Copying DLL files to FBXtoRVT\...
 
 set COPY_FAILED=0
-for %%f in ("%SOURCE_DIR%FBXtoRVT\*.dll") do (
+for %%f in ("%SOURCE_DIR%FBXtoRVT\*.dll" "%SOURCE_DIR%FBXtoRVT\*.pdb") do (
     copy /Y "%%f" "%DLL_DIR%" > nul
     if errorlevel 1 (
         echo [FAILED] %%~nxf

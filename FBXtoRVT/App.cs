@@ -16,7 +16,7 @@ namespace FBXtoRVT
     ///   공용(배관)     : 배관을 새로 만드는 기능
     ///   공용(TAP)      : 탭 분기 자리를 정리해 이어 주는 기능
     ///   공용(뷰/가시성): 화면에 무엇을 보여줄지 다루는 기능
-    ///   응원           : 응원 버튼
+    ///   QC             : 모델 품질 점검 기능
     /// </summary>
     public class App : IExternalApplication
     {
@@ -46,7 +46,7 @@ namespace FBXtoRVT
             CreateCommonPipePanel(application, assemblyPath);
             CreateCommonTapPanel(application, assemblyPath);
             CreateCommonViewPanel(application, assemblyPath);
-            CreateCheerPanel(application, assemblyPath);
+            CreateQcPanel(application, assemblyPath);
 
             return Result.Succeeded;
         }
@@ -303,42 +303,21 @@ namespace FBXtoRVT
         }
 
         /// <summary>
-        /// "응원" 패널: 이름별 응원 버튼 8개.
+        /// "QC" 패널: 모델 품질 점검(QC) 기능.
         /// </summary>
-        private void CreateCheerPanel(UIControlledApplication application, string assemblyPath)
+        private void CreateQcPanel(UIControlledApplication application, string assemblyPath)
         {
-            RibbonPanel cheerPanel = application.CreateRibbonPanel(TabName, "응원");
+            RibbonPanel panel = application.CreateRibbonPanel(TabName, "QC");
 
-            // (버튼에 보일 이름, 명령 클래스명, 아이콘 색)
-            var cheerPeople = new (string name, string className, Color color)[]
-            {
-                ("유샘",   "CheerYusam",        Colors.Tomato),
-                ("권순영", "CheerKwonSoonyoung", Colors.SteelBlue),
-                ("최재원", "CheerChoiJaewon",    Colors.SeaGreen),
-                ("김성민", "CheerKimSungmin",    Colors.DarkOrange),
-                ("이종훈", "CheerLeeJonghun",    Colors.MediumPurple),
-                ("문현국", "CheerMoonHyunguk",   Colors.Teal),
-                ("고승희", "CheerKoSeunghee",    Colors.Crimson),
-                ("정찬",   "CheerJungchan",     Colors.Goldenrod),
-            };
-
-            foreach (var person in cheerPeople)
-            {
-                PushButtonData cheerBtn = new PushButtonData(
-                    "Btn_" + person.className,           // 내부 식별자
-                    person.name,                          // 버튼 텍스트 = 이름
-                    assemblyPath,
-                    "FBXtoRVT.Commands." + person.className);
-
-                cheerBtn.ToolTip = person.name + " 응원하기 (누르면 랜덤 응원 문구!)";
-
-                // 아이콘: 사각 테두리 + 이름 첫 글자
-                string firstChar = person.name.Substring(0, 1);
-                cheerBtn.LargeImage = IconFactory.Create(32, firstChar, person.color);
-                cheerBtn.Image = IconFactory.Create(16, firstChar, person.color);
-
-                cheerPanel.AddItem(cheerBtn);
-            }
+            // 기능은 아직 정하지 않았다. 지금은 버튼 자리만 만들어 두고,
+            // 누르면 "준비 중" 안내만 띄운다. (Commands/QcCommand.cs)
+            AddButton(panel, assemblyPath,
+                "QcButton",
+                "QC",
+                "FBXtoRVT.Commands.QcCommand",
+                "모델 품질 점검(QC) 기능입니다. (준비 중)",
+                "아직 기능이 정해지지 않은 자리입니다. 누르면 준비 중이라는 안내만 표시합니다.",
+                "Q", Colors.RoyalBlue);
         }
 
         // ===== 공통 =====
