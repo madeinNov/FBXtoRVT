@@ -11,7 +11,7 @@ namespace FBXtoRVT.Core
     ///
     /// 처리 흐름 (장비 1대 기준)
     ///  1) 장비의 바운딩 박스(모든 방향 +20mm)와 열린 커넥터를 모은다.
-    ///  2) 그 박스 안에 중심점이 들어가는 부품(FLANGE / NUT / VCR)을 모으고, 부품별 바운딩 박스를 구한다.
+    ///  2) 그 박스 안에 중심점이 들어가는 부품(FLANGE / NUT / VCR / SOCKET)을 모으고, 부품별 바운딩 박스를 구한다.
     ///  3) 부품 바운딩 박스 안에 장비의 열린 커넥터가 "정확히 1개" 들어있으면,
     ///     그 커넥터를 그 부품의 대상 커넥터로 인식한다.
     ///  4) 부품 종류와 열린 커넥터 개수에 따라 파라미터를 해제하고, 부품을 이동/회전시켜 연결한다.
@@ -30,6 +30,9 @@ namespace FBXtoRVT.Core
     ///   - 열린 커넥터 2개 : Primary 커넥터를 대상 커넥터에 연결
     ///   - 열린 커넥터 1개 : 그 열린 커넥터를 대상 커넥터에 연결
     ///
+    ///  SOCKET (파라미터 해제 없음. 패밀리명에 "SOCKET_SOCKET_CLEAR PVC" 포함) — 붙이기만 한다.
+    ///   - 커넥터는 항상 2개. Primary 여부와 상관없이, 장비 커넥터에 더 가까운 열린 커넥터를 연결
+    ///
     ///  VCR (파라미터 해제 없음. 예: ASSEMBLY_VCR_STS316L EP)
     ///   - 열린 커넥터 개수와 상관없이 <b>항상 Primary 커넥터</b>를 장비 커넥터에 연결한다.
     ///     (= Primary 가 장비쪽에 붙어야 한다)
@@ -46,13 +49,15 @@ namespace FBXtoRVT.Core
         {
             Flange,   // FLANGE: "FLANGE 상/하" 파라미터 해제 + Primary/열린 커넥터
             Nut,      // NUT   : 파라미터 해제 없음 + Primary/열린 커넥터
-            Vcr       // VCR   : 파라미터 해제 없음 + 항상 Primary
+            Vcr,      // VCR   : 파라미터 해제 없음 + 항상 Primary
+            Socket    // SOCKET: 파라미터 해제 없음 + 장비 커넥터에 가까운 쪽 커넥터
         }
 
         // 대상 패밀리명 키워드 (패밀리명에 이 글자가 들어가면 그 종류로 본다)
         private const string FlangeFamilyKeyword = "FLANGE";
         private const string NutFamilyKeyword = "NUT";
         private const string VcrFamilyKeyword = "VCR";
+        private const string SocketFamilyKeyword = "SOCKET_SOCKET_CLEAR PVC";
 
         // 상/하 해제 규칙이 반대가 되는 부품 이름 키워드
         private const string BellowsKeyword = "BELLOWS";
@@ -88,6 +93,7 @@ namespace FBXtoRVT.Core
             public PartCount Flange = new PartCount();       // FLANGE 집계
             public PartCount Nut = new PartCount();          // NUT 집계
             public PartCount Vcr = new PartCount();          // VCR 집계
+            public PartCount Socket = new PartCount();       // SOCKET 집계
 
             /// <summary>부품 종류에 맞는 집계 객체를 돌려준다.</summary>
             public PartCount Of(PartKind kind)
@@ -96,6 +102,7 @@ namespace FBXtoRVT.Core
                 {
                     case PartKind.Flange: return Flange;
                     case PartKind.Nut: return Nut;
+                    case PartKind.Socket: return Socket;
                     default: return Vcr;
                 }
             }
@@ -120,6 +127,8 @@ namespace FBXtoRVT.Core
                     summary += $"\n  └ 반대쪽 다시 붙임: {Vcr.ReattachedCount}개 / " +
                                $"실패: {Vcr.ReattachFailedCount}개";
                 }
+
+                summary += "\n" + FormatPartLine("SOCKET", Socket);
 
                 return summary;
             }
@@ -193,7 +202,7 @@ namespace FBXtoRVT.Core
 
                 if (equipConns.Count == 0) continue;
 
-                // FLANGE 처리 → NUT 처리 → VCR 처리
+                // FLANGE 처리 → NUT 처리 → VCR 처리 → SOCKET 처리
                 ProcessParts(doc, view, equipId, equipBox, equipConns, usedEquipConnKeys,
                     FlangeFamilyKeyword, PartKind.Flange, result);
 
@@ -202,6 +211,9 @@ namespace FBXtoRVT.Core
 
                 ProcessParts(doc, view, equipId, equipBox, equipConns, usedEquipConnKeys,
                     VcrFamilyKeyword, PartKind.Vcr, result);
+
+                ProcessParts(doc, view, equipId, equipBox, equipConns, usedEquipConnKeys,
+                    SocketFamilyKeyword, PartKind.Socket, result);
             }
 
             return result;
@@ -274,7 +286,15 @@ namespace FBXtoRVT.Core
             bool usePrimary;              // Primary 커넥터를 쓸지 여부
             int chosenConnectorId = -1;   // Primary 를 쓰지 않을 때 사용할 커넥터 Id
 
-            if (kind == PartKind.Vcr)
+            if (kind == PartKind.Socket)
+            {
+                // SOCKET: 커넥터는 항상 2개. 장비 커넥터에 더 가까운 열린 커넥터를 붙인다.
+                Connector nearest = FindNearestConnector(openConns, target.Origin);
+                if (nearest == null) return;
+                usePrimary = false;
+                chosenConnectorId = nearest.Id;
+            }
+            else if (kind == PartKind.Vcr)
             {
                 // VCR: 열린 커넥터 개수와 상관없이 항상 Primary 를 장비쪽에 붙인다.
                 if (openConns.Count == 0) return;
@@ -348,7 +368,7 @@ namespace FBXtoRVT.Core
             {
                 if (kind != PartKind.Vcr)
                 {
-                    // FLANGE / NUT 은 열린 커넥터만 쓰므로 여기 오면 붙일 수 없는 상태
+                    // FLANGE / NUT / SOCKET 은 열린 커넥터만 쓰므로 여기 오면 붙일 수 없는 상태
                     count.FailedCount++;
                     return;
                 }
@@ -497,6 +517,27 @@ namespace FBXtoRVT.Core
                 LogUtils.LogError(ex, $"VCR 반대쪽 다시 붙이기 실패. 부품 Id={partId} 상대 Id={partner.OwnerId}");
                 return false;
             }
+        }
+
+        /// <summary>
+        /// 커넥터 목록 중 <paramref name="point"/> 에 가장 가까운 것. 목록이 비어 있으면 null.
+        /// </summary>
+        private static Connector FindNearestConnector(List<Connector> conns, XYZ point)
+        {
+            Connector best = null;
+            double bestDist = double.MaxValue;
+
+            foreach (Connector c in conns)
+            {
+                double dist = c.Origin.DistanceTo(point);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = c;
+                }
+            }
+
+            return best;
         }
 
         /// <summary>

@@ -162,14 +162,15 @@ namespace FBXtoRVT
                 "EquipmentFlangeNutButton",
                 "장비&\n플랜지 등",
                 "FBXtoRVT.Commands.EquipmentFlangeNutCommand",
-                "Mechanical Equipment 안의 FLANGE / NUT / VCR 을 장비의 열린 커넥터에 연결합니다. (SCR 장비 포함)",
+                "Mechanical Equipment 안의 FLANGE / NUT / VCR / SOCKET 을 장비의 열린 커넥터에 연결합니다. (SCR 장비 포함)",
                 "대상은 Mechanical Equipment 카테고리 전체입니다. 장비의 바운딩 박스를 모든 방향으로 20mm " +
-                "확장한 뒤 그 안에서 'FLANGE' / 'NUT' / 'VCR' 부품을 찾고, 부품 바운딩 박스 안에 장비의 " +
+                "확장한 뒤 그 안에서 'FLANGE' / 'NUT' / 'VCR' / 'SOCKET_SOCKET_CLEAR PVC' 부품을 찾고, 부품 바운딩 박스 안에 장비의 " +
                 "열린 커넥터가 정확히 1개 들어있으면 그 커넥터를 대상으로 인식합니다. FLANGE 는 열린 커넥터가 " +
                 "2개이거나 1개(Primary)면 'FLANGE 하' 체크박스를 해제하고 Primary 를 장비에 붙이고, " +
                 "1개(Primary 아님)면 'FLANGE 상' 을 해제하고 그 커넥터를 장비에 붙입니다. (NW FLANGE 기준. " +
                 "DC FLANGE 와 BELLOWS 는 상/하 반대 — Primary 를 붙이면 'FLANGE 상' 해제) " +
                 "NUT 은 파라미터 변경 없이 연결합니다(열린 커넥터 2개면 Primary, 1개면 그 커넥터). " +
+                "SOCKET 은 파라미터 변경 없이, 두 커넥터 중 장비 커넥터에 더 가까운 쪽을 붙입니다. " +
                 "VCR(예: ASSEMBLY_VCR_STS316L EP)은 파라미터 변경 없이 항상 Primary 커넥터를 " +
                 "장비쪽에 붙이며, Primary 가 이미 다른 객체에 붙어 있으면 떼어서 장비에 붙인 뒤 " +
                 "그 객체를 반대쪽 커넥터에 다시 붙입니다. (부품이 이동·회전)",
@@ -321,6 +322,30 @@ namespace FBXtoRVT
                 "Revit 을 계속 조작할 수 있습니다. 창은 하나만 뜨며, 이미 떠 있으면 앞으로 가져옵니다. " +
                 "다른 문서에서 누르면 그 문서 기준으로 다시 열리고, 대상 문서를 닫으면 창도 함께 닫힙니다.",
                 "Q", Colors.RoyalBlue);
+
+            AddButton(panel, assemblyPath,
+                "TertiaryTrayButton",
+                "3차\nTRAY",
+                "FBXtoRVT.Commands.TertiaryTrayCommand",
+                "Cable Tray / Fitting / TRAY Generic Models 의 'SK_UTILITY_CATEGORY' 에 '3차 TRAY' 를 입력합니다.",
+                "현재 문서 전체에서 Cable Tray, Cable Tray Fitting 전부와, Comments 값에 'TRAY' 가 " +
+                "들어간 Generic Models 를 찾아 'SK_UTILITY_CATEGORY' 파라미터에 '3차 TRAY' 를 입력합니다. " +
+                "(현재 뷰에 안 보이는 객체도 포함, 대소문자 무시) 이미 '3차 TRAY' 인 것은 그대로 둡니다. " +
+                "파라미터가 없거나 입력할 수 없는 객체는 결과창에 개수로 알려 줍니다.",
+                "3", Colors.DarkSlateBlue);
+
+            AddButton(panel, assemblyPath,
+                "SuspectUtilityButton",
+                "의심UT\n수정",
+                "FBXtoRVT.Commands.SuspectUtilityCommand",
+                "좌/우 입력창에 적은 대로 Piping System 의 System Type 을 좌 → 우 로 바꿉니다.",
+                "실행하면 좌/우 두 칸짜리 입력창이 뜹니다. 같은 줄끼리 한 쌍이며, 여러 줄을 한 번에 " +
+                "넣을 수 있습니다. 현재 문서 전체에서 System Type 이 좌 칸 이름인 Piping System 을 " +
+                "우 칸 이름의 System Type 으로 바꿉니다(그 시스템의 배관·피팅도 함께 바뀜). 이름은 " +
+                "정확히 같아야 하며, 좌 이름의 타입이나 그 타입을 쓰는 시스템이 없으면 바뀌지 않습니다. " +
+                "우 이름의 타입이 문서에 없어도 바뀌지 않습니다. 결과창에 줄마다 결과를 보여 주며, " +
+                "입력값은 Revit 을 끄기 전까지 기억합니다.",
+                "의", Colors.IndianRed);
         }
 
         // ===== 공통 =====

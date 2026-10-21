@@ -9,7 +9,7 @@ namespace FBXtoRVT.Commands
     /// <summary>
     /// "장비&amp;플랜지 등" 버튼이 실행하는 명령. (예전 이름: 플랜지/NUT/VCR, 장비&amp;플랜지/NUT)
     /// 조건: 1) 현재 열린 Document 2) 현재 View 에 전시된 객체
-    /// Mechanical Equipment 전체(SCR 장비 포함)를 대상으로 FLANGE / NUT / VCR 부품을 장비 커넥터에 붙인다.
+    /// Mechanical Equipment 전체(SCR 장비 포함)를 대상으로 FLANGE / NUT / VCR / SOCKET 부품을 장비 커넥터에 붙인다.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
     public class EquipmentFlangeNutCommand : IExternalCommand
