@@ -167,7 +167,8 @@ namespace FBXtoRVT
                 "확장한 뒤 그 안에서 'FLANGE' / 'NUT' / 'VCR' 부품을 찾고, 부품 바운딩 박스 안에 장비의 " +
                 "열린 커넥터가 정확히 1개 들어있으면 그 커넥터를 대상으로 인식합니다. FLANGE 는 열린 커넥터가 " +
                 "2개이거나 1개(Primary)면 'FLANGE 하' 체크박스를 해제하고 Primary 를 장비에 붙이고, " +
-                "1개(Primary 아님)면 'FLANGE 상' 을 해제하고 그 커넥터를 장비에 붙입니다. (BELLOWS 는 상/하 반대) " +
+                "1개(Primary 아님)면 'FLANGE 상' 을 해제하고 그 커넥터를 장비에 붙입니다. (NW FLANGE 기준. " +
+                "DC FLANGE 와 BELLOWS 는 상/하 반대 — Primary 를 붙이면 'FLANGE 상' 해제) " +
                 "NUT 은 파라미터 변경 없이 연결합니다(열린 커넥터 2개면 Primary, 1개면 그 커넥터). " +
                 "VCR(예: ASSEMBLY_VCR_STS316L EP)은 파라미터 변경 없이 항상 Primary 커넥터를 " +
                 "장비쪽에 붙이며, Primary 가 이미 다른 객체에 붙어 있으면 떼어서 장비에 붙인 뒤 " +
@@ -309,14 +310,16 @@ namespace FBXtoRVT
         {
             RibbonPanel panel = application.CreateRibbonPanel(TabName, "QC");
 
-            // 기능은 아직 정하지 않았다. 지금은 버튼 자리만 만들어 두고,
-            // 누르면 "준비 중" 안내만 띄운다. (Commands/QcCommand.cs)
+            // 누르면 현재 문서를 대상으로 QC 비모달 창을 띄운다. (UI/QcWindow)
+            // QC 항목은 아직 정하지 않았다.
             AddButton(panel, assemblyPath,
                 "QcButton",
                 "QC",
                 "FBXtoRVT.Commands.QcCommand",
-                "모델 품질 점검(QC) 기능입니다. (준비 중)",
-                "아직 기능이 정해지지 않은 자리입니다. 누르면 준비 중이라는 안내만 표시합니다.",
+                "현재 문서를 대상으로 QC 창을 띄웁니다. (QC 항목은 준비 중)",
+                "현재 열려 있는 문서를 대상으로 QC 창을 띄웁니다. 비모달 창이라 창을 띄운 채로 " +
+                "Revit 을 계속 조작할 수 있습니다. 창은 하나만 뜨며, 이미 떠 있으면 앞으로 가져옵니다. " +
+                "다른 문서에서 누르면 그 문서 기준으로 다시 열리고, 대상 문서를 닫으면 창도 함께 닫힙니다.",
                 "Q", Colors.RoyalBlue);
         }
 

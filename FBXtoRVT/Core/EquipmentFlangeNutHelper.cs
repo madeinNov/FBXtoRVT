@@ -16,14 +16,15 @@ namespace FBXtoRVT.Core
     ///     그 커넥터를 그 부품의 대상 커넥터로 인식한다.
     ///  4) 부품 종류와 열린 커넥터 개수에 따라 파라미터를 해제하고, 부품을 이동/회전시켜 연결한다.
     ///
-    ///  FLANGE (체크박스 "FLANGE 상/하" 해제 + Primary 방향 고려)
+    ///  FLANGE (체크박스 "FLANGE 상/하" 해제 + Primary 방향 고려) — NW FLANGE 등 기본 규칙
     ///   - 열린 커넥터 2개              : "FLANGE 하" 해제 후 Primary 커넥터를 대상 커넥터에 연결
     ///   - 열린 커넥터 1개(Primary)      : 위와 동일
     ///   - 열린 커넥터 1개(Primary 아님)  : "FLANGE 상" 해제 후 그 열린 커넥터를 대상 커넥터에 연결
     ///
-    ///  FLANGE 중 이름(패밀리명 또는 타입명)에 "BELLOWS" 가 들어간 것은 상/하가 반대다.
-    ///   - Primary      : "FLANGE 상" 해제
-    ///   - Primary 아님  : "FLANGE 하" 해제
+    ///  아래 두 경우는 상/하가 반대다.
+    ///   - DC FLANGE : 패밀리명에 "DC" 가 들어간 것 (단, "BLIND" 가 들어가면 기본 규칙)
+    ///   - BELLOWS   : 이름(패밀리명 또는 타입명)에 "BELLOWS" 가 들어간 것
+    ///   → Primary 를 장비에 붙이면 "FLANGE 상" 해제, Primary 아님이면 "FLANGE 하" 해제
     ///
     ///  NUT (파라미터 해제 없음)
     ///   - 열린 커넥터 2개 : Primary 커넥터를 대상 커넥터에 연결
@@ -55,6 +56,8 @@ namespace FBXtoRVT.Core
 
         // 상/하 해제 규칙이 반대가 되는 부품 이름 키워드
         private const string BellowsKeyword = "BELLOWS";
+        private const string DcFlangeKeyword = "DC";       // DC FLANGE (HOPPER&플랜지 기능과 같은 구분법)
+        private const string BlindFlangeKeyword = "BLIND"; // BLIND FLANGE 는 DC 로 보지 않는다
 
         // 해제 대상 YES/NO 인스턴스 파라미터(체크박스) 이름
         private const string ParamFlangeLower = "FLANGE 하";
@@ -283,7 +286,7 @@ namespace FBXtoRVT.Core
                 // FLANGE 는 장비 반대쪽(하)이 열리므로 "FLANGE 하" 체크박스를 해제한다. (BELLOWS 는 반대)
                 usePrimary = true;
                 if (kind == PartKind.Flange)
-                    paramToUncheck = GetFlangeParamToUncheck(true, IsBellows(part));
+                    paramToUncheck = GetFlangeParamToUncheck(true, IsReversedFlange(part));
             }
             else if (openConns.Count == 1)
             {
@@ -299,14 +302,14 @@ namespace FBXtoRVT.Core
                 {
                     // FLANGE + 열린 커넥터가 Primary → 2개일 때와 동일하게 처리
                     usePrimary = true;
-                    paramToUncheck = GetFlangeParamToUncheck(true, IsBellows(part));
+                    paramToUncheck = GetFlangeParamToUncheck(true, IsReversedFlange(part));
                 }
                 else
                 {
-                    // FLANGE + 열린 커넥터가 Primary 아님 → 그 커넥터를 장비쪽에 붙이고 "FLANGE 상" 해제
+                    // FLANGE + 열린 커넥터가 Primary 아님 → 그 커넥터를 장비쪽에 붙이고 "FLANGE 상" 해제 (DC/BELLOWS 는 "하")
                     usePrimary = false;
                     chosenConnectorId = only.Id;
-                    paramToUncheck = GetFlangeParamToUncheck(false, IsBellows(part));
+                    paramToUncheck = GetFlangeParamToUncheck(false, IsReversedFlange(part));
                 }
             }
             else
@@ -555,6 +558,23 @@ namespace FBXtoRVT.Core
 
         // ===== FLANGE: 상/하 체크박스 해제 규칙 =====
 
+        /// <summary>
+        /// 상/하 해제 규칙이 반대인 FLANGE 인지. (DC FLANGE 또는 BELLOWS)
+        /// </summary>
+        private static bool IsReversedFlange(FamilyInstance part)
+        {
+            return IsDcFlange(part) || IsBellows(part);
+        }
+
+        /// <summary>
+        /// 패밀리명에 DC 가 들어간 FLANGE 인지. (BLIND FLANGE 는 제외)
+        /// </summary>
+        private static bool IsDcFlange(FamilyInstance part)
+        {
+            if (ElementUtils.FamilyNameContains(part, BlindFlangeKeyword)) return false;
+            return ElementUtils.FamilyNameContains(part, DcFlangeKeyword);
+        }
+
         /// <summary>이름에 BELLOWS 가 들어간 부품인지. (상/하 해제 규칙이 반대가 된다)</summary>
         private static bool IsBellows(FamilyInstance part)
         {
@@ -564,14 +584,14 @@ namespace FBXtoRVT.Core
         /// <summary>
         /// FLANGE 에서 해제할 체크박스 파라미터 이름을 고른다.
         ///
-        ///  보통 FLANGE : Primary 를 장비에 붙이면 "FLANGE 하", 아니면 "FLANGE 상"
-        ///  BELLOWS     : 위와 반대로 Primary 이면 "FLANGE 상", 아니면 "FLANGE 하"
+        ///  보통 FLANGE(NW 등) : Primary 를 장비에 붙이면 "FLANGE 하", 아니면 "FLANGE 상"
+        ///  DC FLANGE / BELLOWS : 위와 반대로 Primary 이면 "FLANGE 상", 아니면 "FLANGE 하"
         /// </summary>
         /// <param name="isPrimary">Primary 커넥터를 장비에 붙이는 경우인지</param>
-        /// <param name="isBellows">부품 이름에 BELLOWS 가 들어있는지</param>
-        private static string GetFlangeParamToUncheck(bool isPrimary, bool isBellows)
+        /// <param name="isReversed">상/하가 반대인 FLANGE(DC / BELLOWS)인지</param>
+        private static string GetFlangeParamToUncheck(bool isPrimary, bool isReversed)
         {
-            if (isBellows)
+            if (isReversed)
                 return isPrimary ? ParamFlangeUpper : ParamFlangeLower;
 
             return isPrimary ? ParamFlangeLower : ParamFlangeUpper;
