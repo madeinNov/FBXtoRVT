@@ -367,6 +367,18 @@ namespace FBXtoRVT
                 "보여 줍니다. 좌표는 mm 단위, Revit 내부 원점 기준입니다. '좌표 복사' 버튼으로 " +
                 "좌표만 복사할 수 있습니다.",
                 "좌", Colors.MediumSeaGreen);
+
+            AddButton(panel, assemblyPath,
+                "DirectShapeCategoryButton",
+                "DirectShape\n장비로 변경",
+                "FBXtoRVT.Commands.DirectShapeCategoryCommand",
+                "Element Id 를 입력하면 그 DirectShape 를 Mechanical Equipment 로 다시 만듭니다.",
+                "Revit 은 DirectShape 의 카테고리를 직접 바꿀 수 없어서, 같은 형상으로 Mechanical " +
+                "Equipment DirectShape 를 새로 만들고 원본을 삭제합니다. Id 는 쉼표로 구분해 여러 개를 " +
+                "넣을 수 있고, DirectShape 를 선택한 뒤 실행하면 Id 가 미리 채워집니다. 파라미터 값은 " +
+                "옮길 수 있는 것만 옮기며, Element Id 는 새 번호로 바뀝니다. 형상을 옮길 수 없는 객체는 " +
+                "원본을 그대로 둡니다. Ctrl+Z 로 되돌릴 수 있습니다.",
+                "D", Colors.DarkOrchid);
         }
 
         // ===== 공통 =====
