@@ -1,0 +1,28 @@
+<Window x:Class="FBXtoRVT.UI.CoordinateResultWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="좌표 확인" Width="480" Height="300" MinWidth="360" MinHeight="220"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 안내 문구 -->
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="#555555"
+                   Text="객체 중심점의 X, Y, Z 입니다. (mm, Revit 내부 원점 기준)"/>
+
+        <!-- 결과 (드래그해서 일부만 복사할 수도 있다) -->
+        <TextBox Grid.Row="1" x:Name="ResultBox" IsReadOnly="True" Padding="6"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+
+        <!-- 버튼 -->
+        <StackPanel Grid.Row="2" Margin="0,12,0,0"
+                    Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CopyButton" Content="좌표 복사" Width="90" Height="28" Margin="0,0,8,0" Click="Copy_Click"/>
+            <Button Content="닫기" Width="80" Height="28" IsDefault="True" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

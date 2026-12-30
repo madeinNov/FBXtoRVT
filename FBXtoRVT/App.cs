@@ -346,6 +346,27 @@ namespace FBXtoRVT
                 "우 이름의 타입이 문서에 없어도 바뀌지 않습니다. 결과창에 줄마다 결과를 보여 주며, " +
                 "입력값은 Revit 을 끄기 전까지 기억합니다.",
                 "의", Colors.IndianRed);
+
+            AddButton(panel, assemblyPath,
+                "CoordinateSelectButton",
+                "좌표로\n선택",
+                "FBXtoRVT.Commands.CoordinateSelectCommand",
+                "X, Y, Z 좌표(mm)를 입력하면 그 좌표에 있는 객체를 선택합니다.",
+                "현재 뷰에 보이는 객체 중에서 찾습니다. 좌표는 mm 단위, Revit 내부 원점 기준입니다. " +
+                "먼저 중심점이 그 좌표와 일치하는 객체를 찾고, 없으면 형상이 그 좌표에 걸치는 객체를, " +
+                "그것도 없으면 그 좌표를 감싸는 가장 작은 객체 1개를 선택합니다. '좌표 확인' 에서 " +
+                "복사한 'x, y, z' 를 입력칸에 그대로 붙여넣을 수 있습니다.",
+                "선", Colors.DodgerBlue);
+
+            AddButton(panel, assemblyPath,
+                "CoordinateInfoButton",
+                "좌표\n확인",
+                "FBXtoRVT.Commands.CoordinateInfoCommand",
+                "선택한 객체의 X, Y, Z 좌표(mm)를 보여 줍니다. (다중 선택 가능)",
+                "객체를 선택한 상태에서 실행하면 객체 중심점(바운딩 박스 중앙)의 X, Y, Z 를 창에 " +
+                "보여 줍니다. 좌표는 mm 단위, Revit 내부 원점 기준입니다. '좌표 복사' 버튼으로 " +
+                "좌표만 복사할 수 있습니다.",
+                "좌", Colors.MediumSeaGreen);
         }
 
         // ===== 공통 =====
